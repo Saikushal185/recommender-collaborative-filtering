@@ -23,3 +23,23 @@ RNG = np.random.default_rng(SEED)
 
 
 def main():
+    U = RNG.normal(0, 1, (N_USERS, K))
+    V = RNG.normal(0, 1, (N_ITEMS, K))
+    user_bias = RNG.normal(0, 0.4, N_USERS)
+    item_bias = RNG.normal(0, 0.5, N_ITEMS)
+    global_mean = 3.5
+
+    # item genres: argmax of |factor| maps to a genre tag
+    item_genre = [GENRES[i % len(GENRES)] for i in np.argmax(np.abs(V), axis=1)]
+
+    rows = []
+    for u in range(N_USERS):
+        n = RNG.integers(15, 45)
+        items = RNG.choice(N_ITEMS, size=n, replace=False)
+        for it in items:
+            r = (global_mean + user_bias[u] + item_bias[it]
+                 + 0.6 * U[u] @ V[it] + RNG.normal(0, 0.5))
+            rating = int(np.clip(round(r), 1, 5))
+            rows.append((u, int(it), rating))
+    df = pd.DataFrame(rows, columns=["user", "item", "rating"])
+    df = df.drop_duplicates(["user", "item"]).reset_index(drop=True)
