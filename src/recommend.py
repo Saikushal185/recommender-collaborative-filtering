@@ -53,3 +53,17 @@ class MF:
                 e = rr - pred
                 self.bu[uu] += LR * (e - REG * self.bu[uu])
                 self.bi[ii] += LR * (e - REG * self.bi[ii])
+                puu = self.P[uu].copy()
+                self.P[uu] += LR * (e * self.Q[ii] - REG * self.P[uu])
+                self.Q[ii] += LR * (e * puu - REG * self.Q[ii])
+            rmse = self._rmse(u, i, r)
+            self.history.append(rmse)
+        return self
+
+    def _rmse(self, u, i, r):
+        pred = self.mu + self.bu[u] + self.bi[i] + (self.P[u] * self.Q[i]).sum(1)
+        return float(np.sqrt(((r - pred) ** 2).mean()))
+
+    def scores(self, user):
+        return self.mu + self.bu[user] + self.bi + self.Q @ self.P[user]
+
