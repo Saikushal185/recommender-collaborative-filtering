@@ -43,3 +43,23 @@ def main():
             rows.append((u, int(it), rating))
     df = pd.DataFrame(rows, columns=["user", "item", "rating"])
     df = df.drop_duplicates(["user", "item"]).reset_index(drop=True)
+
+    # Holdout: 20% of each user's ratings -> test
+    df["test"] = 0
+    for u, g in df.groupby("user"):
+        k = max(1, int(0.2 * len(g)))
+        test_idx = RNG.choice(g.index.to_numpy(), size=k, replace=False)
+        df.loc[test_idx, "test"] = 1
+
+    RATINGS.parent.mkdir(parents=True, exist_ok=True)
+    df.to_csv(RATINGS, index=False)
+    pd.DataFrame({"item": range(N_ITEMS), "genre": item_genre}).to_csv(
+        ITEMS, index=False)
+    print(f"Wrote {len(df):,} ratings "
+          f"({N_USERS} users x {N_ITEMS} items, "
+          f"{len(df) / (N_USERS * N_ITEMS) * 100:.1f}% dense), "
+          f"{df['test'].sum():,} held out")
+
+
+if __name__ == "__main__":
+    main()
