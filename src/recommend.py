@@ -38,3 +38,18 @@ class MF:
         self.bu = np.zeros(n_users)
         self.bi = np.zeros(n_items)
         self.mu = 0.0
+        self.history = []
+
+    def fit(self, train):
+        u = train["user"].to_numpy()
+        i = train["item"].to_numpy()
+        r = train["rating"].to_numpy(dtype=float)
+        self.mu = r.mean()
+        for epoch in range(EPOCHS):
+            order = RNG.permutation(len(train))
+            for idx in order:
+                uu, ii, rr = u[idx], i[idx], r[idx]
+                pred = self.mu + self.bu[uu] + self.bi[ii] + self.P[uu] @ self.Q[ii]
+                e = rr - pred
+                self.bu[uu] += LR * (e - REG * self.bu[uu])
+                self.bi[ii] += LR * (e - REG * self.bi[ii])
