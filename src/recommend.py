@@ -80,3 +80,21 @@ def ndcg_at_k(recommended, relevant, k=TOPN):
 
 def ap_at_k(recommended, relevant, k=TOPN):
     hits, score = 0, 0.0
+    for idx, it in enumerate(recommended[:k]):
+        if it in relevant:
+            hits += 1
+            score += hits / (idx + 1)
+    return score / min(len(relevant), k) if relevant else 0.0
+
+
+def evaluate(rank_fn, test_by_user, train_by_user, n_items):
+    ndcgs, aps, recommended_all = [], [], set()
+    for user, relevant in test_by_user.items():
+        seen = train_by_user.get(user, set())
+        ranked = [it for it in rank_fn(user) if it not in seen][:TOPN]
+        recommended_all.update(ranked)
+        ndcgs.append(ndcg_at_k(ranked, relevant))
+        aps.append(ap_at_k(ranked, relevant))
+    return {"ndcg@10": round(float(np.mean(ndcgs)), 4),
+            "map@10": round(float(np.mean(aps)), 4),
+            "coverage": round(len(recommended_all) / n_items, 4)}
