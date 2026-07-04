@@ -67,3 +67,16 @@ class MF:
     def scores(self, user):
         return self.mu + self.bu[user] + self.bi + self.Q @ self.P[user]
 
+
+def dcg(rels):
+    return sum(rel / np.log2(idx + 2) for idx, rel in enumerate(rels))
+
+
+def ndcg_at_k(recommended, relevant, k=TOPN):
+    rels = [1.0 if it in relevant else 0.0 for it in recommended[:k]]
+    ideal = dcg([1.0] * min(len(relevant), k))
+    return dcg(rels) / ideal if ideal > 0 else 0.0
+
+
+def ap_at_k(recommended, relevant, k=TOPN):
+    hits, score = 0, 0.0
