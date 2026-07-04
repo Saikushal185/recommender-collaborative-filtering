@@ -98,3 +98,18 @@ def evaluate(rank_fn, test_by_user, train_by_user, n_items):
     return {"ndcg@10": round(float(np.mean(ndcgs)), 4),
             "map@10": round(float(np.mean(aps)), 4),
             "coverage": round(len(recommended_all) / n_items, 4)}
+
+
+def main():
+    df = pd.read_csv(DATA / "ratings.csv")
+    items = pd.read_csv(DATA / "items.csv")
+    n_users = int(df["user"].max() + 1)
+    n_items = int(items["item"].max() + 1)
+    train = df[df["test"] == 0]
+    test = df[(df["test"] == 1) & (df["rating"] >= 4)]  # relevant = liked
+
+    train_by_user = {u: set(g["item"]) for u, g in train.groupby("user")}
+    test_by_user = {u: set(g["item"]) for u, g in test.groupby("user")}
+
+    # popularity baseline
+    pop = (train.groupby("item")["rating"].agg(["mean", "count"])
