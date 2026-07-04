@@ -113,3 +113,18 @@ def main():
 
     # popularity baseline
     pop = (train.groupby("item")["rating"].agg(["mean", "count"])
+           .query("count >= 5").sort_values("mean", ascending=False))
+    pop_rank = pop.index.to_numpy()
+
+    def rank_pop(user):
+        return list(pop_rank)
+
+    # matrix factorization
+    mf = MF(n_users, n_items).fit(train)
+
+    def rank_mf(user):
+        return list(np.argsort(-mf.scores(user)))
+
+    # content-based: user genre profile from liked training items
+    genre = items.set_index("item")["genre"]
+    onehot = pd.get_dummies(genre).astype(float)
