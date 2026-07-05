@@ -128,3 +128,23 @@ def main():
     # content-based: user genre profile from liked training items
     genre = items.set_index("item")["genre"]
     onehot = pd.get_dummies(genre).astype(float)
+    item_vecs = onehot.to_numpy()
+
+    def rank_content(user):
+        liked = [it for it in train_by_user.get(user, [])
+                 if it in onehot.index]
+        if not liked:
+            return list(pop_rank)
+        profile = item_vecs[liked].mean(axis=0)
+        sims = item_vecs @ profile / (
+            np.linalg.norm(item_vecs, axis=1) * np.linalg.norm(profile) + 1e-9)
+        return list(np.argsort(-sims))
+
+    results = {
+        "popularity": evaluate(rank_pop, test_by_user, train_by_user, n_items),
+        "mf_sgd": evaluate(rank_mf, test_by_user, train_by_user, n_items),
+        "content": evaluate(rank_content, test_by_user, train_by_user, n_items),
+    }
+    results["mf_sgd"]["train_rmse"] = round(mf.history[-1], 4)
+
+    print(f"{len(test_by_user):,} users with held-out liked items\n")
