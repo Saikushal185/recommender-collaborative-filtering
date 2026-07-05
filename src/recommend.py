@@ -148,3 +148,24 @@ def main():
     results["mf_sgd"]["train_rmse"] = round(mf.history[-1], 4)
 
     print(f"{len(test_by_user):,} users with held-out liked items\n")
+    print(f"{'model':<12} {'NDCG@10':>8} {'MAP@10':>8} {'coverage':>9}")
+    for name, m in results.items():
+        print(f"{name:<12} {m['ndcg@10']:>8.4f} {m['map@10']:>8.4f} "
+              f"{m['coverage']:>9.3f}")
+    lift = results["mf_sgd"]["ndcg@10"] / results["popularity"]["ndcg@10"]
+    print(f"\nMF beats popularity on NDCG@10 by {lift:.2f}x")
+
+    REPORTS.mkdir(exist_ok=True)
+    (REPORTS / "metrics.json").write_text(json.dumps(results, indent=2))
+
+    plt.figure(figsize=(7, 4))
+    plt.plot(range(1, len(mf.history) + 1), mf.history, marker="o", ms=3)
+    plt.xlabel("epoch"); plt.ylabel("train RMSE")
+    plt.title("Matrix factorization — SGD learning curve")
+    plt.tight_layout()
+    plt.savefig(REPORTS / "learning_curve.png", dpi=110)
+    print(f"Wrote {REPORTS/'metrics.json'} and {REPORTS/'learning_curve.png'}")
+
+
+if __name__ == "__main__":
+    main()
