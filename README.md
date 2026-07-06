@@ -28,3 +28,41 @@ mf_sgd         0.0547   0.0288     0.868
 content        0.0276   0.0138     0.408
 
 MF beats popularity on NDCG@10 by 1.32x
+```
+
+Matrix factorization wins on ranking quality **and** covers 87% of the catalog
+versus the popularity model's 6% — it personalizes instead of recommending the
+same blockbusters to everyone. `reports/learning_curve.png` shows the SGD
+training RMSE converging.
+
+## Models
+
+| Model | Where | Idea |
+|---|---|---|
+| Popularity | `src/recommend.py` | highest mean-rated items; the baseline |
+| Matrix factorization | `src/recommend.py` | latent factors + biases, regularized SGD |
+| Content-based | `src/recommend.py` | genre-profile cosine similarity (cold-start) |
+
+## Project structure
+```
+recommender-collaborative-filtering/
+├── data/
+│   ├── ratings.csv         # generated user, item, rating, holdout flag
+│   └── items.csv           # item genre tags
+├── src/
+│   ├── generate_data.py    # low-rank ratings + genres + per-user holdout
+│   └── recommend.py        # MF-SGD + popularity + content, NDCG/MAP/coverage
+├── reports/                # metrics.json, learning_curve.png
+├── requirements.txt
+├── torun.txt
+└── license.md
+```
+
+## Run it
+```bash
+./run.sh        # or see torun.txt
+```
+
+**Production swap**: replace the dense SGD loop with an ALS/implicit-feedback
+solver (`implicit`) or a two-tower neural retriever; serve nearest-neighbor
+lookups over learned item embeddings from a vector index.
