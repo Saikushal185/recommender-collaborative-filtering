@@ -1,0 +1,17 @@
+HOW TO RUN — Collaborative-Filtering Recommender
+================================================
+
+1. Install dependencies:
+       pip install -r requirements.txt
+
+2. Generate the synthetic user-item ratings (low-rank + genres):
+       python3 src/generate_data.py
+
+3. Train + evaluate the recommenders (popularity, MF-SGD, content):
+       python3 src/recommend.py
+
+Outputs:
+   reports/metrics.json        — NDCG@10 / MAP@10 / coverage per model
+   reports/learning_curve.png  — matrix-factorization SGD training RMSE
+
+Or just run everything:  ./run.sh
